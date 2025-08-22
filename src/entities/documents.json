@@ -1,0 +1,99 @@
+
+{
+  "name": "documents",
+  "options": {
+    "validator": {
+      "$jsonSchema": {
+        "bsonType": "object",
+        "required": ["documentId", "documentType", "analysisType", "status", "createdAt"],
+        "properties": {
+          "documentId": {
+            "bsonType": "string",
+            "description": "Unique document identifier"
+          },
+          "documentType": {
+            "bsonType": "string",
+            "enum": ["contract", "agreement", "criminal_case", "police_report", "fir", "general_legal", "generated_document"],
+            "description": "Type of legal document"
+          },
+          "analysisType": {
+            "bsonType": "string",
+            "enum": ["document_analysis", "criminal_case_analysis", "document_generation"],
+            "description": "Type of analysis performed"
+          },
+          "originalFileName": {
+            "bsonType": "string",
+            "description": "Original uploaded file name"
+          },
+          "imageUrl": {
+            "bsonType": "string",
+            "description": "URL to uploaded document image"
+          },
+          "analysisResults": {
+            "bsonType": "object",
+            "description": "AI analysis results including summary, key terms, dates, clauses"
+          },
+          "extractedText": {
+            "bsonType": "string",
+            "description": "OCR extracted text from document"
+          },
+          "keyTerms": {
+            "bsonType": "array",
+            "items": {
+              "bsonType": "string"
+            },
+            "description": "Important legal terms identified"
+          },
+          "importantDates": {
+            "bsonType": "array",
+            "items": {
+              "bsonType": "object"
+            },
+            "description": "Critical dates and deadlines"
+          },
+          "ipcSections": {
+            "bsonType": "array",
+            "items": {
+              "bsonType": "string"
+            },
+            "description": "Relevant IPC sections for criminal cases"
+          },
+          "summary": {
+            "bsonType": "string",
+            "description": "AI-generated document summary"
+          },
+          "glossary": {
+            "bsonType": "object",
+            "description": "Legal terms glossary"
+          },
+          "status": {
+            "bsonType": "string",
+            "enum": ["processing", "completed", "failed"],
+            "description": "Analysis status"
+          },
+          "userId": {
+            "bsonType": "string",
+            "description": "User who uploaded the document"
+          },
+          "creator": {
+            "bsonType": "string",
+            "description": "Creator of the document record"
+          },
+          "createdAt": {
+            "bsonType": "string",
+            "title": "datetime",
+            "description": "ISO 8601 datetime string (UTC): YYYY-MM-DDTHH:mm:ss.sssZ"
+          },
+          "updatedAt": {
+            "bsonType": "string",
+            "title": "datetime",
+            "description": "ISO 8601 datetime string (UTC): YYYY-MM-DDTHH:mm:ss.sssZ"
+          }
+        },
+        "additionalProperties": true
+      }
+    },
+    "validationLevel": "moderate",
+    "validationAction": "warn"
+  }
+}

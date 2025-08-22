@@ -1,0 +1,75 @@
+
+{
+  "name": "analysis_history",
+  "options": {
+    "validator": {
+      "$jsonSchema": {
+        "bsonType": "object",
+        "required": ["historyId", "userId", "analysisType", "documentCount", "createdAt"],
+        "properties": {
+          "historyId": {
+            "bsonType": "string",
+            "description": "Unique history record identifier"
+          },
+          "userId": {
+            "bsonType": "string",
+            "description": "User identifier"
+          },
+          "analysisType": {
+            "bsonType": "string",
+            "enum": ["document_analysis", "criminal_case_analysis", "document_generation"],
+            "description": "Type of analysis performed"
+          },
+          "documentIds": {
+            "bsonType": "array",
+            "items": {
+              "bsonType": "string"
+            },
+            "description": "List of document IDs in this session"
+          },
+          "documentCount": {
+            "bsonType": "int",
+            "minimum": 1,
+            "description": "Number of documents analyzed"
+          },
+          "sessionDuration": {
+            "bsonType": "int",
+            "description": "Session duration in minutes"
+          },
+          "successRate": {
+            "bsonType": "number",
+            "minimum": 0,
+            "maximum": 1,
+            "description": "Analysis success rate (0-1)"
+          },
+          "totalProcessingTime": {
+            "bsonType": "int",
+            "description": "Total processing time in seconds"
+          },
+          "deviceType": {
+            "bsonType": "string",
+            "enum": ["mobile", "tablet", "desktop"],
+            "description": "Device used for analysis"
+          },
+          "creator": {
+            "bsonType": "string",
+            "description": "Creator of the history record"
+          },
+          "createdAt": {
+            "bsonType": "string",
+            "title": "datetime",
+            "description": "ISO 8601 datetime string (UTC): YYYY-MM-DDTHH:mm:ss.sssZ"
+          },
+          "updatedAt": {
+            "bsonType": "string",
+            "title": "datetime",
+            "description": "ISO 8601 datetime string (UTC): YYYY-MM-DDTHH:mm:ss.sssZ"
+          }
+        },
+        "additionalProperties": true
+      }
+    },
+    "validationLevel": "moderate",
+    "validationAction": "warn"
+  }
+}
