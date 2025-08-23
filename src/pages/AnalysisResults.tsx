@@ -24,10 +24,12 @@ import {
   AlertTriangle,
   Info,
   Zap,
-  HelpCircle
+  HelpCircle,
+  Edit3
 } from 'lucide-react'
 import toast from 'react-hot-toast'
 import { lumi } from '../lib/lumi'
+import DocumentEditor from '../components/DocumentEditor'
 
 const AnalysisResults: React.FC = () => {
   const { documentId } = useParams<{ documentId: string }>()
@@ -35,6 +37,7 @@ const AnalysisResults: React.FC = () => {
   const [loading, setLoading] = useState(true)
   const [activeTab, setActiveTab] = useState('summary')
   const [isPlaying, setIsPlaying] = useState(false)
+  const [showEditor, setShowEditor] = useState(false)
 
   useEffect(() => {
     const fetchDocument = async () => {
@@ -341,6 +344,16 @@ const AnalysisResults: React.FC = () => {
                 {isPlaying ? <Pause className="w-4 h-4" /> : <Volume2 className="w-4 h-4" />}
                 <span className="text-sm font-medium">Listen</span>
               </button>
+              {document.analysisType === 'document_generation' && document.analysisResults?.generatedContent && (
+                <button
+                  onClick={() => setShowEditor(true)}
+                  className="flex items-center space-x-2 px-4 py-2 bg-green-50 text-green-700 hover:bg-green-100 rounded-lg transition-colors"
+                  title="Edit document"
+                >
+                  <Edit3 className="w-4 h-4" />
+                  <span className="text-sm font-medium">Edit</span>
+                </button>
+              )}
               <button
                 onClick={() => toast.success('Download feature coming soon!')}
                 className="p-2 rounded-lg hover:bg-gray-100 transition-colors"
@@ -467,21 +480,40 @@ const AnalysisResults: React.FC = () => {
                     </button>
                   </div>
                   
-                  <div className="bg-blue-50 rounded-xl p-6 border border-blue-200">
-                    <h3 className="font-semibold text-blue-900 mb-3">
-                      {document.analysisResults?.summaryType === 'detailed_simple_instant' ? 'Easy-to-Understand Detailed Explanation' : 'Key Summary'}
-                    </h3>
-                    <div className="text-blue-800 leading-relaxed text-lg whitespace-pre-line">
-                      {document.summary}
+                  {document.analysisType === 'document_generation' && document.analysisResults?.generatedContent ? (
+                    <div className="bg-green-50 rounded-xl p-6 border border-green-200">
+                      <div className="flex items-center justify-between mb-4">
+                        <h3 className="font-semibold text-green-900">Generated Document</h3>
+                        <button
+                          onClick={() => setShowEditor(true)}
+                          className="flex items-center space-x-2 bg-green-600 text-white px-4 py-2 rounded-lg hover:bg-green-700 transition-colors"
+                        >
+                          <Edit3 className="w-4 h-4" />
+                          <span className="text-sm">Edit Document</span>
+                        </button>
+                      </div>
+                      <div 
+                        className="text-green-800 leading-relaxed prose prose-green max-w-none"
+                        dangerouslySetInnerHTML={{ __html: document.analysisResults.generatedContent }}
+                      />
                     </div>
-                    <button
-                      onClick={() => copyToClipboard(document.summary)}
-                      className="mt-4 flex items-center space-x-2 text-blue-600 hover:text-blue-700"
-                    >
-                      <Copy className="w-4 h-4" />
-                      <span className="text-sm">Copy Summary</span>
-                    </button>
-                  </div>
+                  ) : (
+                    <div className="bg-blue-50 rounded-xl p-6 border border-blue-200">
+                      <h3 className="font-semibold text-blue-900 mb-3">
+                        {document.analysisResults?.summaryType === 'detailed_simple_instant' ? 'Easy-to-Understand Detailed Explanation' : 'Key Summary'}
+                      </h3>
+                      <div className="text-blue-800 leading-relaxed text-lg whitespace-pre-line">
+                        {document.summary}
+                      </div>
+                      <button
+                        onClick={() => copyToClipboard(document.summary)}
+                        className="mt-4 flex items-center space-x-2 text-blue-600 hover:text-blue-700"
+                      >
+                        <Copy className="w-4 h-4" />
+                        <span className="text-sm">Copy Summary</span>
+                      </button>
+                    </div>
+                  )}
 
                   {document.analysisResults?.caseClassification && (
                     <div>
@@ -665,6 +697,36 @@ const AnalysisResults: React.FC = () => {
           </div>
         </div>
       </div>
+      
+      {/* Document Editor Modal */}
+      {showEditor && document.analysisType === 'document_generation' && document.analysisResults?.generatedContent && (
+        <DocumentEditor
+          initialContent={document.analysisResults.generatedContent}
+          documentTitle={document.analysisResults.templateType || document.originalFileName}
+          documentType={document.documentType}
+          onSave={async (editedContent: string) => {
+            try {
+              const updatedDocument = {
+                ...document,
+                analysisResults: {
+                  ...document.analysisResults,
+                  generatedContent: editedContent,
+                  lastEdited: new Date().toISOString()
+                },
+                updatedAt: new Date().toISOString()
+              }
+              
+              await lumi.entities.documents.update(document._id, updatedDocument)
+              setDocument(updatedDocument)
+              toast.success('Document updated successfully!')
+            } catch (error) {
+              console.error('Failed to update document:', error)
+              throw error
+            }
+          }}
+          onClose={() => setShowEditor(false)}
+        />
+      )}
     </div>
   )
 }

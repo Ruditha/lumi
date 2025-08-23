@@ -2,3 +2,76 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+/* Quill Editor Customizations */
+.ql-editor {
+  font-family: 'Times New Roman', serif;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.ql-editor h1 {
+  font-size: 24px;
+  font-weight: bold;
+  margin-bottom: 16px;
+  text-align: center;
+}
+
+.ql-editor h2 {
+  font-size: 18px;
+  font-weight: bold;
+  margin-top: 20px;
+  margin-bottom: 12px;
+}
+
+.ql-editor h3 {
+  font-size: 16px;
+  font-weight: bold;
+  margin-top: 16px;
+  margin-bottom: 8px;
+}
+
+.ql-editor p {
+  margin-bottom: 12px;
+  text-align: justify;
+}
+
+.ql-editor ul, .ql-editor ol {
+  margin-bottom: 12px;
+  padding-left: 24px;
+}
+
+.ql-editor li {
+  margin-bottom: 4px;
+}
+
+/* Prose styling for preview mode */
+.prose {
+  font-family: 'Times New Roman', serif;
+}
+
+.prose h1 {
+  text-align: center;
+  border-bottom: 2px solid #333;
+  padding-bottom: 8px;
+  margin-bottom: 24px;
+}
+
+.prose h2 {
+  margin-top: 24px;
+  margin-bottom: 12px;
+  color: #333;
+}
+
+.prose p {
+  text-align: justify;
+  margin-bottom: 12px;
+}
+
+.prose ul, .prose ol {
+  margin-bottom: 16px;
+}
+
+.prose li {
+  margin-bottom: 4px;
+}

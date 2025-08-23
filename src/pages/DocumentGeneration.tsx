@@ -10,16 +10,20 @@ import {
   Download,
   Eye,
   Plus,
-  Trash2
+  Trash2,
+  Edit3
 } from 'lucide-react'
 import toast from 'react-hot-toast'
 import { lumi } from '../lib/lumi'
+import DocumentEditor from '../components/DocumentEditor'
 
 const DocumentGeneration: React.FC = () => {
   const [selectedTemplate, setSelectedTemplate] = useState<string>('rental_agreement')
   const [isGenerating, setIsGenerating] = useState(false)
   const [documentFields, setDocumentFields] = useState<Record<string, string>>({})
   const [customFields, setCustomFields] = useState<Array<{key: string, value: string}>>([])
+  const [generatedDocument, setGeneratedDocument] = useState<any>(null)
+  const [showEditor, setShowEditor] = useState(false)
   const navigate = useNavigate()
 
   const documentTemplates = [
@@ -138,12 +142,137 @@ const DocumentGeneration: React.FC = () => {
     
     const templateData = documentTemplates.find(t => t.value === template)
     
+    // Generate comprehensive document content based on template
+    const generateDocumentContent = (template: string, fields: Record<string, string>) => {
+      const templateContents = {
+        rental_agreement: `
+          <h1>RENTAL AGREEMENT</h1>
+          
+          <p>This Rental Agreement is made on <strong>${new Date().toLocaleDateString()}</strong> between:</p>
+          
+          <p><strong>LANDLORD:</strong> ${fields.landlord_name || '[Landlord Name]'}<br>
+          <strong>TENANT:</strong> ${fields.tenant_name || '[Tenant Name]'}</p>
+          
+          <h2>PROPERTY DETAILS</h2>
+          <p><strong>Property Address:</strong> ${fields.property_address || '[Property Address]'}</p>
+          
+          <h2>RENTAL TERMS</h2>
+          <p><strong>Monthly Rent:</strong> ₹${fields.monthly_rent || '[Amount]'}<br>
+          <strong>Security Deposit:</strong> ₹${fields.security_deposit || '[Amount]'}<br>
+          <strong>Lease Period:</strong> From ${fields.lease_start_date || '[Start Date]'} to ${fields.lease_end_date || '[End Date]'}</p>
+          
+          <h2>TERMS AND CONDITIONS</h2>
+          <p>1. The tenant agrees to pay rent on or before the 5th of each month.</p>
+          <p>2. The security deposit will be refunded upon termination, subject to deductions for damages.</p>
+          <p>3. ${fields.maintenance_clause || 'Maintenance responsibilities as per mutual agreement.'}</p>
+          <p>4. No subletting without written consent from the landlord.</p>
+          <p>5. Either party may terminate this agreement with 30 days written notice.</p>
+          
+          <h2>SIGNATURES</h2>
+          <p><strong>Landlord:</strong> _____________________<br>
+          ${fields.landlord_name || '[Landlord Name]'}</p>
+          
+          <p><strong>Tenant:</strong> _____________________<br>
+          ${fields.tenant_name || '[Tenant Name]'}</p>
+          
+          <p><strong>Date:</strong> ${new Date().toLocaleDateString()}</p>
+        `,
+        
+        nda: `
+          <h1>NON-DISCLOSURE AGREEMENT</h1>
+          
+          <p>This Non-Disclosure Agreement ("Agreement") is entered into on <strong>${new Date().toLocaleDateString()}</strong> between:</p>
+          
+          <p><strong>DISCLOSING PARTY:</strong> ${fields.disclosing_party || '[Disclosing Party]'}<br>
+          <strong>RECEIVING PARTY:</strong> ${fields.receiving_party || '[Receiving Party]'}</p>
+          
+          <h2>PURPOSE</h2>
+          <p><strong>Purpose of Disclosure:</strong> ${fields.purpose || '[Purpose of disclosure]'}</p>
+          
+          <h2>CONFIDENTIAL INFORMATION</h2>
+          <p>For purposes of this Agreement, "Confidential Information" includes all information disclosed by the Disclosing Party, whether orally, in writing, or in any other form, including but not limited to:</p>
+          <p>• Technical data, trade secrets, know-how, research, product plans</p>
+          <p>• Business information, customer lists, financial information</p>
+          <p>• Any other proprietary information marked as confidential</p>
+          
+          <h2>OBLIGATIONS</h2>
+          <p>The Receiving Party agrees to:</p>
+          <p>1. Hold all Confidential Information in strict confidence</p>
+          <p>2. Not disclose Confidential Information to any third parties</p>
+          <p>3. Use Confidential Information solely for the stated purpose</p>
+          <p>4. Return or destroy all Confidential Information upon request</p>
+          
+          <h2>TERM</h2>
+          <p><strong>Effective Date:</strong> ${fields.effective_date || '[Effective Date]'}<br>
+          <strong>Expiration Date:</strong> ${fields.expiration_date || '[Expiration Date]'}</p>
+          
+          <h2>GOVERNING LAW</h2>
+          <p>This Agreement shall be governed by the laws of ${fields.governing_law || '[Jurisdiction]'}.</p>
+          
+          <h2>SIGNATURES</h2>
+          <p><strong>Disclosing Party:</strong> _____________________<br>
+          ${fields.disclosing_party || '[Disclosing Party]'}</p>
+          
+          <p><strong>Receiving Party:</strong> _____________________<br>
+          ${fields.receiving_party || '[Receiving Party]'}</p>
+          
+          <p><strong>Date:</strong> ${new Date().toLocaleDateString()}</p>
+        `,
+        
+        employment_contract: `
+          <h1>EMPLOYMENT CONTRACT</h1>
+          
+          <p>This Employment Contract is made on <strong>${new Date().toLocaleDateString()}</strong> between:</p>
+          
+          <p><strong>EMPLOYER:</strong> ${fields.company_name || '[Company Name]'}<br>
+          <strong>EMPLOYEE:</strong> ${fields.employee_name || '[Employee Name]'}</p>
+          
+          <h2>POSITION DETAILS</h2>
+          <p><strong>Job Title:</strong> ${fields.job_title || '[Job Title]'}<br>
+          <strong>Annual Salary:</strong> ₹${fields.salary || '[Salary Amount]'}<br>
+          <strong>Start Date:</strong> ${fields.start_date || '[Start Date]'}</p>
+          
+          <h2>EMPLOYMENT TERMS</h2>
+          <p><strong>Probation Period:</strong> ${fields.probation_period || '[Probation Period]'}<br>
+          <strong>Notice Period:</strong> ${fields.notice_period || '[Notice Period]'}</p>
+          
+          <h2>DUTIES AND RESPONSIBILITIES</h2>
+          <p>The Employee agrees to:</p>
+          <p>1. Perform duties diligently and to the best of their ability</p>
+          <p>2. Maintain confidentiality of company information</p>
+          <p>3. Comply with company policies and procedures</p>
+          <p>4. Work standard business hours as required</p>
+          
+          <h2>BENEFITS</h2>
+          <p>• Health insurance coverage</p>
+          <p>• Paid time off as per company policy</p>
+          <p>• Professional development opportunities</p>
+          
+          <h2>TERMINATION</h2>
+          <p>Either party may terminate this contract with appropriate notice as specified above.</p>
+          
+          <h2>SIGNATURES</h2>
+          <p><strong>Employer:</strong> _____________________<br>
+          ${fields.company_name || '[Company Name]'}</p>
+          
+          <p><strong>Employee:</strong> _____________________<br>
+          ${fields.employee_name || '[Employee Name]'}</p>
+          
+          <p><strong>Date:</strong> ${new Date().toLocaleDateString()}</p>
+        `
+      }
+      
+      return templateContents[template as keyof typeof templateContents] || `
+        <h1>${templateData?.label.toUpperCase() || 'LEGAL DOCUMENT'}</h1>
+        <p>This document was generated on ${new Date().toLocaleDateString()}</p>
+        ${Object.entries(fields).map(([key, value]) => `<p><strong>${key.replace(/_/g, ' ').toUpperCase()}:</strong> ${value}</p>`).join('')}
+      `
+    }
+    
     return {
       documentType: template,
       templateName: templateData?.label || 'Legal Document',
-      generatedContent: `Generated ${templateData?.label} with the following details:\n\n${
-        Object.entries(fields).map(([key, value]) => `${key}: ${value}`).join('\n')
-      }`,
+      generatedContent: generateDocumentContent(template, fields),
       fieldsPopulated: Object.keys(fields).length,
       documentUrl: 'https://example.com/generated-document.pdf'
     }
@@ -186,7 +315,8 @@ const DocumentGeneration: React.FC = () => {
         analysisResults: {
           templateType: generationResults.templateName,
           fieldsPopulated: generationResults.fieldsPopulated,
-          documentUrl: generationResults.documentUrl
+          documentUrl: generationResults.documentUrl,
+          generatedContent: generationResults.generatedContent
         },
         summary: `Generated ${generationResults.templateName} with ${generationResults.fieldsPopulated} populated fields.`,
         keyTerms: Object.keys(allFields),
@@ -215,14 +345,53 @@ const DocumentGeneration: React.FC = () => {
         updatedAt: new Date().toISOString()
       })
 
+      // Store generated document for editing
+      setGeneratedDocument({
+        ...documentRecord,
+        content: generationResults.generatedContent
+      })
+
       toast.success('Legal document generated successfully!')
-      navigate(`/results/${documentRecord.documentId}`)
+      
+      // Show option to edit or view results
+      setTimeout(() => {
+        if (confirm('Document generated! Would you like to edit it now?')) {
+          setShowEditor(true)
+        } else {
+          navigate(`/results/${documentRecord.documentId}`)
+        }
+      }, 1000)
       
     } catch (error) {
       console.error('Document generation failed:', error)
       toast.error('Document generation failed. Please try again.')
     } finally {
       setIsGenerating(false)
+    }
+  }
+
+  const handleSaveDocument = async (content: string) => {
+    if (!generatedDocument) return
+    
+    try {
+      // Update the document with edited content
+      const updatedDocument = {
+        ...generatedDocument,
+        analysisResults: {
+          ...generatedDocument.analysisResults,
+          generatedContent: content,
+          lastEdited: new Date().toISOString()
+        },
+        updatedAt: new Date().toISOString()
+      }
+      
+      await lumi.entities.documents.update(generatedDocument._id, updatedDocument)
+      setGeneratedDocument(updatedDocument)
+      
+      toast.success('Document saved successfully!')
+    } catch (error) {
+      console.error('Failed to save document:', error)
+      throw error
     }
   }
 
@@ -402,12 +571,28 @@ const DocumentGeneration: React.FC = () => {
                     </div>
                   )}
                 </button>
+                    <Edit3 className="w-5 h-5" />
+                    <span>Generate & Edit Document</span>
+                  <button
+                    onClick={() => setShowEditor(true)}
               </div>
             </motion.div>
           )}
         </div>
       </div>
     </div>
+    
+    {/* Document Editor Modal */}
+    {showEditor && generatedDocument && (
+      <DocumentEditor
+        initialContent={generatedDocument.content}
+        documentTitle={generatedDocument.analysisResults.templateType}
+        documentType={generatedDocument.documentType}
+        onSave={handleSaveDocument}
+        onClose={handleCloseEditor}
+      />
+    )}
+    </>
   )
 }
 

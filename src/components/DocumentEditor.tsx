@@ -149,9 +149,9 @@ const DocumentEditor: React.FC<DocumentEditorProps> = ({
         .replace(/<br[^>]*>/g, '\n')
         .replace(/<[^>]*>/g, '')
         .replace(/&nbsp;/g, ' ')
-        .replace(/&amp;/g, '&')
-        .replace(/&lt;/g, '<')
-        .replace(/&gt;/g, '>')
+        .replace(/&/g, '&')
+        .replace(/</g, '<')
+        .replace(/>/g, '>')
         .trim()
       
       const lines = pdf.splitTextToSize(textContent, maxWidth)
